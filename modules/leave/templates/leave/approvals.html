@@ -16,7 +16,7 @@
   <section class="pay-panel" aria-labelledby="pending-title">
     <h2 id="pending-title">Waiting for a decision</h2>
     <div class="pay-table-wrap">
-      <table class="pay-table">
+      <table class="pay-table" data-table>
         <thead><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th class="num">Days</th><th class="num">Balance</th><th>Reason</th><th></th></tr></thead>
         <tbody>
         {% for r in pending %}
@@ -47,7 +47,7 @@
   <section class="pay-panel" aria-labelledby="recent-title">
     <h2 id="recent-title">Recently decided</h2>
     <div class="pay-table-wrap">
-      <table class="pay-table">
+      <table class="pay-table" data-table>
         <thead><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th class="num">Days</th><th>Status</th><th>By</th><th></th></tr></thead>
         <tbody>
         {% for r in recent %}
@@ -56,7 +56,7 @@
             <td>{{ r.start_date|date:"j M Y" }}</td><td>{{ r.end_date|date:"j M Y" }}</td><td class="num">{{ r.days }}</td>
             <td><span class="status-badge {{ r.status }}">{{ r.get_status_display }}</span></td>
             <td>{{ r.decided_by.get_username|default:"" }}</td>
-            <td>{% if r.status == "approved" %}<form class="pay-inline" method="post" action="{% url 'leave:cancel' r.pk %}">{% csrf_token %}<input type="hidden" name="next" value="approvals"><button class="button-secondary button-small" type="submit">Cancel</button></form>{% endif %}</td>
+            <td>{% if r.status == "approved" %}<form class="pay-inline" method="post" action="{% url 'leave:cancel' r.pk %}" data-confirm-title="Cancel this leave request?" data-confirm="It will be marked as cancelled." data-confirm-action="Cancel leave request" data-confirm-danger>{% csrf_token %}<input type="hidden" name="next" value="approvals"><button class="button-secondary button-small" type="submit">Cancel</button></form>{% endif %}</td>
           </tr>
         {% empty %}
           <tr><td class="empty" colspan="8">Nothing decided yet.</td></tr>

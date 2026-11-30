@@ -223,3 +223,30 @@ def test_workspace_links_follow_permissions(client, world):
     client.force_login(world["me"])
     page = client.get("/").content.decode()
     assert "/leave/" in page and "/leave/approvals/" not in page and "/attendance/import/" not in page
+
+
+# --- Navigation and interface layer ----------------------------------------------------
+
+def test_the_shell_loads_the_interface_assets_and_marks_the_current_page(client, world):
+    client.login(username="hr", password=PASSWORD)
+    html = client.get("/leave/approvals/").content.decode()
+    assert 'href="/static/company/ui.css"' in html
+    assert 'src="/static/company/ui.js"' in html
+    assert 'aria-current="page"' in html
+    assert html.count('aria-current="page"') == 1
+
+
+def test_the_menu_only_lists_what_the_person_may_use(client, world):
+    client.login(username="me", password=PASSWORD)
+    html = client.get("/leave/").content.decode()
+    assert "Leave approvals" not in html
+    assert "Overtime approvals" not in html
+
+
+def test_approval_links_show_how_many_requests_are_waiting(client, world):
+    LeaveRequest.objects.create(employee=world["mine"], leave_type=world["annual"],
+                                start_date=date(2026, 9, 7), end_date=date(2026, 9, 8), days=D("2"))
+    client.login(username="hr", password=PASSWORD)
+    html = client.get("/").content.decode()
+    assert 'class="nav-badge"' in html
+    assert "1 waiting" in html

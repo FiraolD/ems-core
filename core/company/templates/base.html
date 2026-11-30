@@ -8,6 +8,8 @@
   <title>{% block title %}{{ company.legal_name|default:"EMS" }}{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'company/app.css' %}">
   {% block extra_head %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'company/ui.css' %}">
+  <script src="{% static 'company/ui.js' %}" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -21,11 +23,15 @@
         </span>
       </a>
       {% if user.is_authenticated %}
-        <nav class="primary-nav" aria-label="Main navigation">
-          <a class="nav-link" href="{% url 'home' %}">Workspace</a>
-          {% if user.is_staff %}
-            <a class="nav-link" href="{% url 'admin:index' %}">Administration</a>
-          {% endif %}
+        <button class="nav-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" aria-label="Menu">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>
+        </button>
+        <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
+          {% for item in nav_items %}
+            <a class="nav-link{% if item.active %} is-active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}{% if item.badge %} <span class="nav-badge" aria-label="{{ item.badge_text }} waiting">{{ item.badge_text }}</span>{% endif %}</a>
+          {% empty %}
+            <a class="nav-link" href="{% url 'home' %}">Workspace</a>
+          {% endfor %}
         </nav>
         <div class="account-area">
           <span class="account-avatar" aria-hidden="true">{{ user.get_username|slice:":1"|upper }}</span>
@@ -45,7 +51,7 @@
     {% if messages %}
       <div class="message-stack" aria-live="polite">
         {% for message in messages %}
-          <div class="message {{ message.tags }}">{{ message }}</div>
+          <div class="message {{ message.tags }}" role="status">{{ message }}</div>
         {% endfor %}
       </div>
     {% endif %}

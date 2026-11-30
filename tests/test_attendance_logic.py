@@ -81,3 +81,9 @@ def test_monthly_summary_counts_recorded_statuses_and_lists_everyone():
 
 def test_monthly_summary_header_order_matches_statuses():
     assert [h.lower().replace(" ", "_") for h in logic.SUMMARY_HEADERS[2:]] == list(logic.STATUSES)
+
+
+def test_neighbour_months_wrap_around_the_year():
+    assert logic.neighbour_months(2026, 5) == ((2026, 4), (2026, 6))
+    assert logic.neighbour_months(2026, 1) == ((2025, 12), (2026, 2))
+    assert logic.neighbour_months(2026, 12) == ((2026, 11), (2027, 1))

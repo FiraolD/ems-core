@@ -16,7 +16,7 @@
   <section class="pay-panel" aria-labelledby="pending-title">
     <h2 id="pending-title">Waiting for a decision</h2>
     <div class="pay-table-wrap">
-      <table class="pay-table">
+      <table class="pay-table" data-table>
         <thead><tr><th>Employee</th><th>Date</th><th class="num">Hours</th><th>Kind</th><th class="num">Rate</th><th>Reason</th><th></th></tr></thead>
         <tbody>
         {% for e in pending %}
@@ -45,7 +45,7 @@
   <section class="pay-panel" aria-labelledby="recent-title">
     <h2 id="recent-title">Recently decided</h2>
     <div class="pay-table-wrap">
-      <table class="pay-table">
+      <table class="pay-table" data-table>
         <thead><tr><th>Employee</th><th>Date</th><th class="num">Hours</th><th>Kind</th><th>Status</th><th>By</th><th></th></tr></thead>
         <tbody>
         {% for e in recent %}
@@ -54,7 +54,7 @@
             <td class="num">{{ e.hours }}</td><td>{{ e.category.get_kind_display }}</td>
             <td><span class="status-badge {{ e.status }}">{{ e.get_status_display }}</span></td>
             <td>{{ e.decided_by.get_username|default:"" }}</td>
-            <td>{% if e.status == "approved" %}<form class="pay-inline" method="post" action="{% url 'overtime:cancel' e.pk %}">{% csrf_token %}<input type="hidden" name="next" value="approvals"><button class="button-secondary button-small" type="submit">Cancel</button></form>{% endif %}</td>
+            <td>{% if e.status == "approved" %}<form class="pay-inline" method="post" action="{% url 'overtime:cancel' e.pk %}" data-confirm-title="Cancel this overtime entry?" data-confirm="It will be marked as cancelled." data-confirm-action="Cancel overtime entry" data-confirm-danger>{% csrf_token %}<input type="hidden" name="next" value="approvals"><button class="button-secondary button-small" type="submit">Cancel</button></form>{% endif %}</td>
           </tr>
         {% empty %}
           <tr><td class="empty" colspan="7">Nothing decided yet.</td></tr>

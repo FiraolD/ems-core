@@ -19,15 +19,21 @@
     <div class="pay-actions">
       {% if can_recalculate %}<form method="post" action="{% url 'payroll:act' period.year period.month 'recalculate' %}">{% csrf_token %}<button class="button-secondary" type="submit">Recalculate</button></form>{% endif %}
       {% if can_submit %}<form method="post" action="{% url 'payroll:act' period.year period.month 'submit' %}">{% csrf_token %}<button class="button-primary" type="submit">Submit for review</button></form>{% endif %}
-      {% if can_return %}<form method="post" action="{% url 'payroll:act' period.year period.month 'return' %}">{% csrf_token %}<button class="button-secondary" type="submit">Return to draft</button></form>{% endif %}
+      {% if can_return %}<form method="post" action="{% url 'payroll:act' period.year period.month 'return' %}" data-confirm-title="Return to draft?" data-confirm="The payroll goes back to draft so it can be recalculated." data-confirm-action="Return to draft">{% csrf_token %}<button class="button-secondary" type="submit">Return to draft</button></form>{% endif %}
       {% if can_lock_now %}
-      <form method="post" action="{% url 'payroll:act' period.year period.month 'lock' %}">{% csrf_token %}
+      <form method="post" action="{% url 'payroll:act' period.year period.month 'lock' %}" data-confirm-title="Approve and lock {{ period.label }}?" data-confirm="Locking freezes these figures. Attendance, leave and overtime for this month can no longer be changed." data-confirm-action="Approve and lock">{% csrf_token %}
         <div class="pay-field"><label for="lock-password">Your password</label><input id="lock-password" type="password" name="password" autocomplete="current-password" required></div>
         <button class="button-primary" type="submit">Approve and lock</button>
       </form>
       {% endif %}
     </div>
   </div>
+
+  <ol class="stepper" aria-label="Payroll progress">
+    <li class="{% if run.status == 'draft' %}is-current{% else %}is-done{% endif %}">Draft</li>
+    <li class="{% if run.status == 'review' %}is-current{% elif run.status == 'locked' %}is-done{% endif %}">Review</li>
+    <li class="{% if run.status == 'locked' %}is-current{% endif %}">Locked</li>
+  </ol>
 
   {% if intact is False %}
     <div class="notice notice-danger"><strong>Do not pay from this payroll.</strong> Its figures no longer match the fingerprint taken when it was locked. Someone may have changed the database directly. Investigate before using it.</div>
@@ -73,7 +79,7 @@
   <section class="pay-panel" aria-labelledby="lines-title">
     <h2 id="lines-title">Employees</h2>
     <div class="pay-table-wrap">
-      <table class="pay-table">
+      <table class="pay-table" data-table id="lines-table">
         <thead><tr><th>No.</th><th>Name</th><th class="num">Basic earned</th><th class="num">Gross</th>
           <th class="num">Taxable</th><th class="num">Tax</th><th class="num">Pension</th>
           <th class="num">Absence</th><th class="num">Advance</th><th class="num">Net</th><th></th></tr></thead>

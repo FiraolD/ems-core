@@ -18,6 +18,13 @@
     <span class="welcome-orb welcome-orb-two" aria-hidden="true"></span>
   </section>
 
+  {% if pending_leave or pending_overtime %}
+  <section class="quick-grid" aria-label="Needs your attention">
+    {% if pending_leave %}<a class="quick" href="{% url 'leave:approvals' %}"><span>Leave requests<small>Waiting for your decision</small></span><span class="badge">{{ pending_leave }}</span></a>{% endif %}
+    {% if pending_overtime %}<a class="quick" href="{% url 'overtime:approvals' %}"><span>Overtime entries<small>Waiting for your decision</small></span><span class="badge">{{ pending_overtime }}</span></a>{% endif %}
+  </section>
+  {% endif %}
+
   <section class="modules-section" aria-labelledby="modules-title">
     <div class="section-heading">
       <div>
@@ -44,10 +51,10 @@
             {% if user.employee %}<a class="module-link" href="{% url 'payroll:my_payslips' %}">My payslips &rarr;</a>{% endif %}
           {% elif name == "leave" %}
             {% if user.employee or perms.leave.add_leaverequest %}<a class="module-link" href="{% url 'leave:mine' %}">My leave &rarr;</a>{% endif %}
-            {% if perms.leave.approve_leaverequest %}<a class="module-link" href="{% url 'leave:approvals' %}">Approve leave &rarr;</a>{% endif %}
+            {% if perms.leave.approve_leaverequest %}<a class="module-link" href="{% url 'leave:approvals' %}">Approve leave{% if pending_leave %} <span class="link-badge">{{ pending_leave }} waiting</span>{% endif %} &rarr;</a>{% endif %}
           {% elif name == "overtime" %}
             {% if user.employee or perms.overtime.add_overtimeentry %}<a class="module-link" href="{% url 'overtime:mine' %}">My overtime &rarr;</a>{% endif %}
-            {% if perms.overtime.approve_overtimeentry %}<a class="module-link" href="{% url 'overtime:approvals' %}">Approve overtime &rarr;</a>{% endif %}
+            {% if perms.overtime.approve_overtimeentry %}<a class="module-link" href="{% url 'overtime:approvals' %}">Approve overtime{% if pending_overtime %} <span class="link-badge">{{ pending_overtime }} waiting</span>{% endif %} &rarr;</a>{% endif %}
           {% elif name == "attendance" %}
             {% if perms.attendance.view_attendancerecord %}<a class="module-link" href="{% url 'attendance:report' %}">Attendance report &rarr;</a>{% endif %}
             {% if perms.attendance.import_attendancerecord %}<a class="module-link" href="{% url 'attendance:import' %}">Import attendance &rarr;</a>{% endif %}

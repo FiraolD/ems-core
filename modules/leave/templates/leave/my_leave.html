@@ -25,6 +25,7 @@
       <div class="pay-total highlight">
         <span>{{ leave_type.name }}</span>
         <strong>{{ bal.remaining }} days left</strong>
+        <div class="bar" data-value="{{ bal.remaining|stringformat:'f' }}" data-total="{{ bal.entitled|stringformat:'f' }}" aria-hidden="true"><i></i></div>
         <span>{{ bal.entitled }} earned{% if bal.carried_in %} + {{ bal.carried_in }} carried over{% endif %}{% if bal.adjustments %} {{ bal.adjustments|stringformat:"+g" }} adjusted{% endif %}, {{ bal.used }} used</span>
       </div>
       {% endfor %}
@@ -40,7 +41,7 @@
       {% endif %}
       <div class="pay-field"><label for="type">Type</label>
         <select id="type" name="leave_type" required>{% for t in types %}<option value="{{ t.pk }}">{{ t.name }}</option>{% endfor %}</select></div>
-      <div class="pay-field"><label for="start">First day</label><input id="start" type="date" name="start_date" required></div>
+      <div class="pay-field"><label for="start">First day</label><input id="start" type="date" name="start_date" data-date-start="#end" required></div>
       <div class="pay-field"><label for="end">Last day</label><input id="end" type="date" name="end_date"></div>
       <label class="pay-check"><input type="checkbox" name="half_day"> Half day</label>
       <div class="pay-field wide"><label for="reason">Reason (optional)</label><input id="reason" type="text" name="reason" maxlength="255"></div>
@@ -50,17 +51,25 @@
   </section>
 
   <section class="pay-panel" aria-labelledby="mine-title">
-    <h2 id="mine-title">My requests</h2>
+    <div class="panel-head"><h2 id="mine-title">My requests</h2>
+    <div class="chip-row" data-filter-for="#leave-table" data-filter-key="status" role="group" aria-label="Filter by status">
+      <button class="chip" type="button" data-value="" aria-pressed="true">All</button>
+      <button class="chip" type="button" data-value="pending" aria-pressed="false">Pending</button>
+      <button class="chip" type="button" data-value="approved" aria-pressed="false">Approved</button>
+      <button class="chip" type="button" data-value="rejected" aria-pressed="false">Rejected</button>
+      <button class="chip" type="button" data-value="cancelled" aria-pressed="false">Cancelled</button>
+    </div>
+    </div>
     <div class="pay-table-wrap">
-      <table class="pay-table">
+      <table class="pay-table" data-table id="leave-table">
         <thead><tr><th>Type</th><th>From</th><th>To</th><th class="num">Days</th><th>Status</th><th></th></tr></thead>
         <tbody>
         {% for r in requests %}
-          <tr>
+          <tr data-status="{{ r.status }}">
             <td>{{ r.leave_type.name }}</td><td>{{ r.start_date|date:"j M Y" }}</td><td>{{ r.end_date|date:"j M Y" }}</td>
             <td class="num">{{ r.days }}</td>
             <td><span class="status-badge {{ r.status }}">{{ r.get_status_display }}</span>{% if r.decision_note %} <span class="pay-meta">{{ r.decision_note }}</span>{% endif %}</td>
-            <td>{% if r.status == "pending" %}<form class="pay-inline" method="post" action="{% url 'leave:cancel' r.pk %}">{% csrf_token %}<button class="button-secondary button-small" type="submit">Cancel</button></form>{% endif %}</td>
+            <td>{% if r.status == "pending" %}<form class="pay-inline" method="post" action="{% url 'leave:cancel' r.pk %}" data-confirm-title="Cancel this leave request?" data-confirm="It will be marked as cancelled." data-confirm-action="Cancel leave request" data-confirm-danger>{% csrf_token %}<button class="button-secondary button-small" type="submit">Cancel</button></form>{% endif %}</td>
           </tr>
         {% empty %}
           <tr><td class="empty" colspan="6">No leave requests yet.</td></tr>

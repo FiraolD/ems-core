@@ -1,3 +1,5 @@
+import calendar
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
@@ -25,7 +27,8 @@ def _int(value, default=None):
 def index(request):
     runs = PayrollRun.objects.select_related("period").all()
     rows = [(run, service.run_totals(run)) for run in runs]
-    return render(request, "payroll/index.html", {"rows": rows})
+    months = [(n, calendar.month_name[n]) for n in range(1, 13)]
+    return render(request, "payroll/index.html", {"rows": rows, "months": months})
 
 
 @login_required

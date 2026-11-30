@@ -82,11 +82,13 @@ def import_view(request):
 def report(request):
     year, month = _month(request)
     rows, totals = _summary(year, month)
+    prev, nxt = logic.neighbour_months(year, month)
     return render(
         request,
         "attendance/report.html",
         {"year": year, "month": month, "label": date(year, month, 1).strftime("%B %Y"),
-         "headers": logic.SUMMARY_HEADERS, "rows": rows, "totals": totals},
+         "headers": logic.SUMMARY_HEADERS, "rows": rows, "totals": totals,
+         "prev": prev if prev[0] >= 2000 else None, "next": nxt if nxt[0] <= 2100 else None},
     )
 
 

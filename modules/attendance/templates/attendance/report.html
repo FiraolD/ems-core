@@ -17,7 +17,13 @@
   </div>
 
   <section class="pay-panel" aria-labelledby="pick-title">
-    <h2 id="pick-title">Choose a month</h2>
+    <div class="panel-head">
+      <h2 id="pick-title">Choose a month</h2>
+      <div class="pay-actions">
+        {% if prev %}<a class="button-secondary button-small" href="?year={{ prev.0 }}&amp;month={{ prev.1 }}" rel="prev">&larr; Previous</a>{% endif %}
+        {% if next %}<a class="button-secondary button-small" href="?year={{ next.0 }}&amp;month={{ next.1 }}" rel="next">Next &rarr;</a>{% endif %}
+      </div>
+    </div>
     <form class="pay-form" method="get">
       <div class="pay-field"><label for="year">Year</label><input id="year" type="number" name="year" min="2000" max="2100" value="{{ year }}"></div>
       <div class="pay-field"><label for="month">Month (1-12)</label><input id="month" type="number" name="month" min="1" max="12" value="{{ month }}"></div>
@@ -28,7 +34,7 @@
   <section class="pay-panel" aria-labelledby="rep-title">
     <h2 id="rep-title">Employees</h2>
     <div class="pay-table-wrap">
-      <table class="pay-table">
+      <table class="pay-table" data-table>
         <thead><tr>{% for h in headers %}<th{% if forloop.counter > 2 %} class="num"{% endif %}>{{ h }}</th>{% endfor %}</tr></thead>
         <tbody>
         {% for row in rows %}

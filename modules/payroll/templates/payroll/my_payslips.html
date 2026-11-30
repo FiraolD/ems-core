@@ -18,7 +18,7 @@
   <section class="pay-panel" aria-labelledby="slips-title">
     <h2 id="slips-title">{{ employee.full_name }}</h2>
     <div class="pay-table-wrap">
-      <table class="pay-table">
+      <table class="pay-table" data-table>
         <thead><tr><th>Month</th><th class="num">Gross</th><th class="num">Deductions</th><th class="num">Net pay</th><th></th></tr></thead>
         <tbody>
         {% for line in lines %}

@@ -130,3 +130,10 @@ def monthly_summary(people: Iterable[tuple[str, str]], records: Iterable[tuple[s
     ]
     totals = ("TOTAL", f"{len(rows)} employees", *(sum(r[i] for r in rows) for i in range(2, 2 + len(STATUSES))))
     return rows, totals
+
+
+def neighbour_months(year: int, month: int) -> tuple[tuple[int, int], tuple[int, int]]:
+    """The previous and next (year, month), for month-to-month navigation."""
+    prev = (year - 1, 12) if month == 1 else (year, month - 1)
+    nxt = (year + 1, 1) if month == 12 else (year, month + 1)
+    return prev, nxt

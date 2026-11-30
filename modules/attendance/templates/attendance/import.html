@@ -24,7 +24,14 @@
   <section class="pay-panel" aria-labelledby="up-title">
     <h2 id="up-title">Upload a file</h2>
     <form class="pay-form" method="post" enctype="multipart/form-data">{% csrf_token %}
-      <div class="pay-field wide"><label for="file">CSV file</label><input id="file" type="file" name="file" accept=".csv,text/csv" required></div>
+      <div class="pay-field wide">
+        <label class="dropzone" for="file" data-dropzone data-max-mb="2">
+          <strong>Drop a CSV file here, or click to choose one</strong>
+          <span>employee_number, date, status, note &middot; up to 2 MB</span>
+          <input id="file" type="file" name="file" accept=".csv,text/csv" required>
+        </label>
+        <div class="dropzone-file" aria-live="polite"></div>
+      </div>
       <button class="button-primary" type="submit">Import</button>
     </form>
     <p class="pay-help">The whole file is checked first: if any row has a problem, nothing is imported. Only absences and half days reduce pay; days with no record count as worked. Months whose payroll is locked cannot be changed.</p>
